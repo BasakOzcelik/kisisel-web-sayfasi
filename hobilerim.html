@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Kişisel Haritam</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<nav class="menu">
+<a href="index.html">Ana Sayfa</a>
+<a href="hakkimda.html">Hakkımda</a>
+<a href="hobilerim.html" class="active">Hobilerim</a>
+<a href="iletisim.html">İletişim</a>
+</nav>
+
+<div class="header">
+<h1>Kişisel Gezi ve Yeşil Alan Haritası</h1>
+<p>Gezdiğim şehirler ve Ankara’daki favori yeşil alanların mekânsal gösterimi</p>
+</div>
+
+<div id="map"></div>
+
+<!-- ================= ALT BİLGİ ALANI ================= -->
+
+<div class="info-section">
+
+<h2>🌳 Sevdiğim Yeşil Alanlar</h2>
+
+<div class="card-container">
+
+<div class="info-card"><h3>Eymir Gölü</h3><p>Bisiklet ve doğa yürüyüşleri için en sevdiğim alanlardan biridir.</p></div>
+<div class="info-card"><h3>Hacettepe Yeşil Vadi</h3><p>Şehirden uzaklaşıp sakin vakit geçirmek için tercih ettiğim doğal alan.</p></div>
+<div class="info-card"><h3>Kuğulu Park</h3><p>Ankara merkezinde huzurlu atmosferiyle bilinen simgesel park.</p></div>
+<div class="info-card"><h3>Seğmenler Parkı</h3><p>Manzarası ve geniş çim alanlarıyla dinlenmek için ideal.</p></div>
+<div class="info-card"><h3>Portakal Çiçeği Parkı</h3><p>Yürüyüş yolları ve yeşil dokusuyla keyifli vakit geçirilen alan.</p></div>
+<div class="info-card"><h3>Botanik Parkı</h3><p>Bitki çeşitliliği açısından dikkat çekici peyzaj düzenlemesi.</p></div>
+<div class="info-card"><h3>30 Ağustos Zafer Parkı</h3><p>Geniş rekreasyon alanlarıyla açık hava etkinlikleri için uygundur.</p></div>
+
+</div>
+
+<h2>✈️ Gittiğim İller</h2>
+
+<div class="card-container">
+
+<div class="info-card"><h3>İstanbul</h3><p>Tarihi mirası ve kültürel çeşitliliğiyle Türkiye’nin en büyük şehri.</p></div>
+<div class="info-card"><h3>İzmir</h3><p>Ege kıyılarında modern yaşam ve deniz kültürünün birleştiği şehir.</p></div>
+<div class="info-card"><h3>Muğla</h3><p>Doğal koyları ve turistik ilçeleriyle öne çıkan bir turizm merkezi.</p></div>
+<div class="info-card"><h3>Antalya</h3><p>Akdeniz’in turizm başkenti, plajları ve tarihi alanlarıyla ünlü.</p></div>
+<div class="info-card"><h3>Mersin</h3><p>Uzun sahil şeridi ve liman kenti kimliğiyle dikkat çeker.</p></div>
+<div class="info-card"><h3>Eskişehir</h3><p>Öğrenci şehri atmosferi ve modern kent yapısıyla bilinir.</p></div>
+<div class="info-card"><h3>Rize & Trabzon</h3><p>Karadeniz’in yeşil doğası ve yayla kültürüyle öne çıkan şehirler.</p></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* HARİTA */
+var map = L.map('map');
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+var parkLayer = L.layerGroup();
+var sehirLayer = L.layerGroup();
+var bounds=[];
+
+
+/* ================= PARK İKONU ================= */
+
+var parkIcon=L.divIcon({
+className:'park-icon',
+html:'🌳',
+iconSize:[50,50],
+iconAnchor:[25,50]
+});
+
+
+/* ================= PARKLAR ================= */
+
+var parklar=[
+
+{koordinat:[39.820440,32.822515],
+ad:"Eymir Gölü",
+foto:"images/eymir.jpeg",
+aciklama:"Bisiklet ve doğa yürüyüşü için favori yerim."},
+
+{koordinat:[39.869304,32.739844],
+ad:"Hacettepe Yeşil Vadi",
+foto:"images/yesilvadi.jpeg",
+aciklama:"Şehirden uzaklaşmak için ideal doğal alan."},
+
+{koordinat:[39.901949,32.860060],
+ad:"Kuğulu Park",
+foto:"images/kugulu.jpeg",
+aciklama:"Ankara'nın simge parklarından biri."},
+
+{koordinat:[39.894760,32.862995],
+ad:"Seğmenler Parkı",
+foto:"images/segmenler.jpg",
+aciklama:"Manzarası çok güzel."},
+
+{koordinat:[39.886884,32.852561],
+ad:"Portakal Çiçeği Parkı",
+foto:"images/portakal.jpeg",
+aciklama:"Yeşil alan yürüyüşleri için sevdiğim yer."},
+
+{koordinat:[39.887588,32.856034],
+ad:"Botanik Parkı",
+foto:"images/botanik.jpeg",
+aciklama:"Bitki çeşitliliği yüksek park."},
+
+{koordinat:[39.920829,32.807237],
+ad:"30 Ağustos Zafer Parkı",
+foto:"images/zafer.jpeg",
+aciklama:"Geniş rekreasyon alanı."}
+
+];
+
+
+parklar.forEach(function(p){
+
+var popup=`
+<div class="popup-kart">
+<h3>${p.ad}</h3>
+<img src="${p.foto}">
+<p>${p.aciklama}</p>
+</div>
+`;
+
+L.marker(p.koordinat,{icon:parkIcon})
+.addTo(parkLayer)
+.bindPopup(popup);
+
+bounds.push(p.koordinat);
+
+});
+
+
+/* ================= ŞEHİR İKONU ================= */
+
+var sehirIcon=L.divIcon({
+className:'sehir-icon',
+html:'✈️',
+iconSize:[42,42],
+iconAnchor:[21,42]
+});
+
+
+/* ================= ŞEHİRLER ================= */
+
+var sehirler=[
+[41.0082,28.9784,"İstanbul"],
+[39.6484,27.8826,"Balıkesir"],
+[38.4237,27.1428,"İzmir"],
+[37.2153,28.3636,"Muğla"],
+[36.8969,30.7133,"Antalya"],
+[36.8121,34.6415,"Mersin"],
+[39.7477,37.0179,"Sivas"],
+[39.7667,30.5256,"Eskişehir"],
+[41.0201,40.5234,"Rize"],
+[41.0027,39.7168,"Trabzon"],
+[39.8200,34.8044,"Yozgat"]
+];
+
+sehirler.forEach(function(s){
+
+L.marker([s[0],s[1]],{icon:sehirIcon})
+.addTo(sehirLayer)
+.bindPopup("<b>✈️ "+s[2]+"</b>");
+
+bounds.push([s[0],s[1]]);
+
+});
+
+
+/* ================= HARİTAYA EKLE ================= */
+
+parkLayer.addTo(map);
+sehirLayer.addTo(map);
+
+L.control.layers(null,{
+"🌳 Parklarım":parkLayer,
+"✈️ Gittiğim İller":sehirLayer
+}).addTo(map);
+
+map.fitBounds(bounds);
+
+</script>
+
+</body>
+</html>
